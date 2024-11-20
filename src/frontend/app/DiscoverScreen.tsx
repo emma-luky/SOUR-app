@@ -1,7 +1,8 @@
 import { Styles } from '@/constants/Styles';
 import { Link, router } from 'expo-router';
 import { Button, View, Text, ScrollView } from 'react-native';
-import { PostPreview } from '../components/PostPreview'
+import { PostPreview } from '@/components/PostPreview'
+import { NavBar } from '@/components/NavBar'
 
 export default function DiscoverScreen() {
     const dummyPosts = [
@@ -31,18 +32,22 @@ export default function DiscoverScreen() {
         },
     ];
     return (
-        <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={Styles.gridContainer}>
-                {dummyPosts.map((post) => (
-                    <PostPreview
-                        key={post.id}
-                        id={post.id}
-                        data={post.data}
-                        user={post.user}
-                        type={post.type as 'video' | 'post' | 'listing'}
-                    />
-                ))}
-            </View>
-        </ScrollView>
+        <>
+            <ScrollView showsVerticalScrollIndicator={false}>
+                <View style={Styles.gridContainer}>
+                    {dummyPosts.map((post) => (
+                        <PostPreview
+                            key={post.id}
+                            id={post.id}
+                            data={post.data}
+                            user={post.user}
+                            type={post.type as 'video' | 'post' | 'listing'}
+                        />
+                    ))}
+                </View>
+            </ScrollView>
+            <NavBar/>
+        </>
+        
     );
 }
