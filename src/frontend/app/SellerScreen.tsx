@@ -1,76 +1,86 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, Alert, StyleSheet } from 'react-native';
-import { useUser } from '@/context/user';
-import { Post } from '@/constants/Types';
-import { GridPosts } from '@/components/GridPosts';
-import { NavBar } from '@/components/NavBar';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, Image, Alert, StyleSheet, FlatList, ScrollView } from 'react-native';
 import { ScreenStyles, Styles, TextStyles } from '@/constants/Styles';
+
+import { useUser } from '@/context/user';
 import { Stack } from 'expo-router';
+import { useAuth } from '@/context/auth';
+import { useApi } from '@/context/api';
+import { NavBar } from '@/components/NavBar';
+import { StatsBar } from '@/components/StatsBar';
 
 export default function SellerScreen() {
-    const user = useUser();
-    const [isSeller, setActiveIsSeller] = useState(user?.isSeller ?? false);
-    const posts = Array<any>;
-    const [activeTab, setActiveTab] = useState('Active');
+    const user = useUser(); // Fetch user details
+    const { logout } = useAuth();
+    const api = useApi();
+
+    const [activeTab, setActiveTab] = useState('Posts');
+    const [listings, setListings] = useState([]);
+
+    // Fetch listings from the API
+    const fetchListings = async () => {
+        try {
+            const response = await api.get(`/listing/allListings/${user?.id}`);
+            const result = await response.json();
+
+            if (response.ok) {
+                console.log("Received all listings: ", result);
+                setListings(result); // Update state with fetched listings
+            } else {
+                console.log(response);
+                Alert.alert('Error', 'Could not fetch listings.');
+            }
+        } catch (error) {
+            console.error('Error fetching listings:', error);
+            Alert.alert('Error', 'Failed to connect to the server. Please check your connection.');
+        }
+    };
+
+    // Fetch listings on page load
+    useEffect(() => {
+        if (activeTab === 'Active') {
+            fetchListings();
+        }
+    }, [activeTab]);
 
     const handleTabSwitch = (tab: string) => {
         setActiveTab(tab);
     };
 
-    //test alerts
-    if (user) {
-        Alert.alert('User Info (from fake tokens)', `Name: ${user.name}\nEmail: ${user.email}`);
-    } else {
-        Alert.alert('No User Logged in', 'User details are not available.');
-    }
-
-    if (user?.isSeller) {
-        const posts = Array<any>;
-        const [activeTab, setActiveTab] = useState('Active');
-
-        const handleTabSwitch = (tab: string) => {
-            setActiveTab(tab);
-        };
-
-
     return (
         <>
-            <Stack.Screen options={{ title: 'SellerScreen' }} />
+            <Stack.Screen options={{ title: 'ProfileScreen' }} />
             <View style={ScreenStyles.screen}>
+                <TouchableOpacity
+                    onPress={() => logout()}
+                    style={Styles.buttonDark}>
+                    <Text style={[TextStyles.uppercase, TextStyles.light]}>
+                        Logout
+                    </Text>
+                </TouchableOpacity>
+                <ProfileInfo user={user} />
                 <StatsBar />
-                <Tabs activeTab={activeTab} handleTabSwitch={handleTabSwitch}
-
-                    {...activeTab === 'Active' ? (
-                        <ActivePostsGrid />
-                    ) : (
-                        <ClosedPostsGrid />
-                    )}
-                />
+                <Tabs activeTab={activeTab} handleTabSwitch={handleTabSwitch} />
+                {activeTab === 'Active' ? (
+                    <PostsGrid listings={listings} />
+                ) : (
+                    <PostsGrid listings={listings} />
+                )}
             </View>
+            <NavBar/>
         </>
-        
-    )
+    );
 }
 
-function StatsBar() {
+function ProfileInfo({ user }: { user: any }) {
     return (
-        <View style={SellerStyles.statsSection}>
-            <View style={Styles.center}>
-                <Text style={[TextStyles.h2, {marginBottom:0}]}>2</Text>
-                <Text style={TextStyles.p}>sales</Text>
-            </View>
-            <View style={Styles.center}>
-                <Text style={[TextStyles.h2, {marginBottom:0}]}>2</Text>
-                <Text style={TextStyles.p}>listings</Text>
-            </View>
-            <View style={Styles.center}>
-                <Text style={[TextStyles.h2, {marginBottom:0}]}>20</Text>
-                <Text style={TextStyles.p}>followers</Text>
-            </View>
-            <View style={Styles.center}>
-                <Text style={[TextStyles.h2, {marginBottom:0}]}>1</Text>
-                <Text style={TextStyles.p}>following</Text>
-            </View>
+        <View style={Styles.center}>
+            <Image
+                source={require('../assets/images/profile_pic.jpg')}
+                style={SellerStyles.profileImage}
+            />
+            <Text style={TextStyles.h1}>{user?.name || "No User"}</Text>
+            <Text style={TextStyles.p}>Salt Lake City, UT</Text>
         </View>
     );
 }
@@ -79,113 +89,87 @@ function Tabs({ activeTab, handleTabSwitch }: { activeTab: string; handleTabSwit
     return (
         <View style={SellerStyles.tabs}>
             <TouchableOpacity onPress={() => handleTabSwitch('Active')}>
-                <Text style={[SellerStyles.tab, activeTab === 'Active' && SellerStyles.activeTab]}>
-                    ACTIVE
+                <Text style={[
+                    TextStyles.h2,
+                    SellerStyles.tab,
+                    TextStyles.uppercase,
+                    { marginBottom: 0 },
+                    activeTab === 'Active' && SellerStyles.activeTab
+                ]}>
+                    Posts
                 </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => handleTabSwitch('Closed')}>
-                <Text style={[SellerStyles.tab, activeTab === 'Closed' && SellerStyles.activeTab]}>
-                    CLOSED
+            <TouchableOpacity onPress={() => handleTabSwitch('Inactive')}>
+                <Text style={[
+                    TextStyles.h2,
+                    SellerStyles.tab,
+                    TextStyles.uppercase,
+                    { marginBottom: 0 },
+                    activeTab === 'Inactive' && SellerStyles.activeTab
+                ]}>
+                    Likes
                 </Text>
             </TouchableOpacity>
         </View>
     );
 }
 
-function ActivePostsGrid() {
-    const dummyPosts = [
-        {
-            id: 1,
-            data: require('../assets/images/video.png'),
-            poster: {name: "Dummy Data Name 1", username: "dummyuser1", id:1},
-            type: 'video',
-        },
-        {
-            id: 2,
-            data: require('../assets/images/post.png'),
-            poster: {name: "Dummy Data Name 2", username: "dummyuser2", id:2},
-            type: 'post',
-        },
-        {
-            id: 3,
-            data: require('../assets/images/sweater1.png'),
-            poster: {name: "Dummy Data Name 3", username: "dummyuser3", id:3},
-            type: 'listing',
-        },
-        {
-            id: 4,
-            data: require('../assets/images/listing2.png'),
-            poster: {name: "Dummy Data Name 4", username: "dummyuser4", id:4},
-            type: 'listing',
-        },
-    ];
 
-
+function PostsGrid({ listings }: { listings: any[] }) {
     return (
-        <View>
-            <Text>No posts yet!</Text>
-            <GridPosts posts={dummyPosts} />
-        </View>
+        <ScrollView contentContainerStyle={{ padding: 10 }}>
+            {listings.length > 0 ? (
+                listings.map((item) => (
+                    <View key={item.id} style={SellerStyles.listingItem}>
+                        <Text style={TextStyles.h2}>{item.title}</Text>
+                        <Text style={TextStyles.p}>{item.description}</Text>
+                        <Text style={TextStyles.p}>${parseFloat(item.price).toFixed(2)}</Text>
+                    </View>
+                ))
+            ) : (
+                <Text>No posts yet!</Text>
+            )}
+        </ScrollView>
     );
 }
 
-function ClosedPostsGrid() {
-    const dummyPosts = [
-        {
-            id: 5,
-            data: require('../assets/images/sweater1.png'),
-            poster: {name: "Dummy Data Name 3", username: "dummyuser3", id:3},
-            type: 'listing',
-        },
-        {
-            id: 6,
-            data: require('../assets/images/listing2.png'),
-            poster: {name: "Dummy Data Name 4", username: "dummyuser4", id:4},
-            type: 'listing',
-        },
-    ];
-    
+function LikesGrid() {
     return (
         <View>
-            <Text>None closed yet!</Text>
-            <GridPosts posts={dummyPosts} />
+            <Text>No likes yet!</Text>
         </View>
     );
-}
-
 }
 
 const SellerStyles = StyleSheet.create({
     
     profileImage: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
+        width: 80,
+        height: 80,
+        borderRadius: 40,
     },
-
-    statsSection: {
-      flexDirection: 'row',
-      justifyContent: 'space-around',
-      marginTop: 16,
-      marginBottom: 10,
-    },
-   
     tabs: {
-      flexDirection: 'row',
-      justifyContent: 'center',
-      borderBottomWidth: 1,
-      borderBottomColor: '#ddd',
+        flexDirection: 'row',
+        justifyContent: 'center',
+        borderBottomWidth: 1,
+        borderBottomColor: '#ddd',
     },
     tab: {
-      fontWeight:'normal',
-      paddingVertical: 10,
-      paddingHorizontal: 20,
+        fontWeight: 'normal',
+        paddingVertical: 10,
+        paddingHorizontal: 20,
     },
     activeTab: {
-      color: '#000',
-      borderBottomWidth: 2,
-      borderBottomColor: '#000',
-      fontWeight:'bold'
+        color: '#000',
+        borderBottomWidth: 2,
+        borderBottomColor: '#000',
+        fontWeight: 'bold',
     },
-})
-
+    listingItem: {
+        marginVertical: 10,
+        padding: 15,
+        borderWidth: 1,
+        borderColor: '#ddd',
+        borderRadius: 5,
+    },
+});
