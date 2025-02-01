@@ -14,8 +14,10 @@ const api = (token: string | null = null) => {
     // emma's url
     // const baseUrl = 'http://10.18.58.9:8000';
 
-   const baseUrl = "http://10.18.5.7:8000";
+   //const baseUrl = "http://10.18.5.7:8000";
 
+   const baseUrl = "http://10.0.0.240:8000";
+   
     const getAuthHeaders = () => {
 
         const headers: Record<string, string> = {
@@ -70,11 +72,11 @@ const api = (token: string | null = null) => {
      const login = async (body: URLSearchParams) => {
         const headers = {"Content-Type": "application/x-www-form-urlencoded", 'accept': 'application/json',};
     
-        console.log("POST Request URL:", baseUrl + "/auth/token/");
+        console.log("POST Request URL:", baseUrl + "/auth/token");
         console.log("POST Body:", body.toString());
         console.log("POST Headers:", headers);
 
-        return fetch(baseUrl + "/auth/token/", {
+        return fetch(baseUrl + "/auth/token", {
             method: "POST",
             body: body.toString(),
             headers,

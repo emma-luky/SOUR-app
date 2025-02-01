@@ -110,7 +110,7 @@ def check_email(newUser, session):
     return result.first() is not None
 
 
-@auth_router.post("/token/", response_model=AccessToken, status_code=200)
+@auth_router.post("/token", response_model=AccessToken, status_code=200)
 def get_access_token(
     token_request: OAuth2PasswordRequestForm = Depends(), 
     session: Session = Depends(get_session)
@@ -119,6 +119,7 @@ def get_access_token(
     
     # Authenticate the user with the provided credentials
     user = get_authenticated_user(session, token_request)
+    print(user)
     return build_access_token(user)
 
 
@@ -127,6 +128,7 @@ def auth_get_current_user(token: str = Depends(oauth2_scheme),
     """Getting the current authenticated user"""
     try:
         user = decode_access_token(token, session)
+        print("get current user", user)
         if not user:
             raise HTTPException(status_code=401, detail="Invalid authentication credentials")
         return user
@@ -160,14 +162,12 @@ def build_access_token(user: UserInDB) -> AccessToken:
 
 def decode_access_token(token: str, session: Session) -> UserInDB:
     """Decoding access token for user"""
-    logger.info("Attempting to decode the token.")
+   
     
     # Log the token (be cautious when logging sensitive information in a production environment)
-    logger.debug(f"Token received for decoding: {token[:50]}...")  # Log only part of the token for privacy reasons
     
     try:
         # Decode the token using the secret key and algorithm
-        logger.info("Decoding the token using the JWT key and algorithm.")
         claims_dict = jwt.decode(token, key=jwt_key, algorithms=[jwt_alg])
         
         claims = Claims(**claims_dict)
@@ -179,20 +179,15 @@ def decode_access_token(token: str, session: Session) -> UserInDB:
         if user is None:
             raise InvalidToken()
 
-        logger.info(f"User with ID {user_id} found in the database.")
         return user
     
     except ExpiredSignatureError:
-        logger.error("Token has expired.")
         raise ExpiredToken()
     except JWTError as e:
-        logger.error(f"JWT error occurred: {str(e)}")
         raise InvalidToken()
     except ValidationError as e:
-        logger.error(f"Validation error occurred while decoding claims: {str(e)}")
         raise InvalidToken()
     except Exception as e:
-        logger.error(f"Unexpected error during token decoding: {str(e)}")
         raise InvalidToken()
 
 
