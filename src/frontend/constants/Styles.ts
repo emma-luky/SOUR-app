@@ -176,6 +176,42 @@ export const cartStyle = StyleSheet.create({
     fontWeight: "bold",
     color: "#ff4d4d",
   },
+
+  deleteButton: {
+
+    backgroundColor: "red",
+
+    justifyContent: "center",
+
+    alignItems: "center",
+
+    width: 70,
+
+    height: "100%",
+
+  },
+  deleteContainer: {
+
+    backgroundColor: "red",
+
+    justifyContent: "center",
+
+    alignItems: "center",
+
+    width: 70,
+
+    height: "100%",
+
+  },
+
+  deleteText: {
+
+    color: "#fff",
+
+    fontWeight: "bold",
+
+  },
+
 });
 
 export const cartPageStyle = StyleSheet.create({

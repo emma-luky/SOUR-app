@@ -65,9 +65,12 @@ export type ThemedTextProps = TextProps & {
 };
 
 
+// CartItemProps type definition
 export type CartItemProps = {
-    item: Post;
-
-};
+    item: Post;             
+    onPress: (item: Post) => void;  
+    onDelete: (item: Post) => void;  
+  };
+  
 
   

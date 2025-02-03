@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AuthProvider } from '@/context/auth'; // Adjust the path as needed
 import { UserProvider } from '@/context/user'; // Adjust the path as needed
 import { TouchableOpacity } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';  // Import GestureHandlerRootView
 
 // Prevent splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -30,92 +31,42 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthProvider>
-      <UserProvider>
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <Stack
-            screenOptions={({ navigation }) => ({
-              animation: 'none', // Disable screen animations globally
-              headerTitle: "SOUR", // Header title
-              headerStyle: {
-                backgroundColor: '#bde0eb', // Header background color
-              },
-              headerTintColor: '#fff', // Header text/icon color
-              headerTitleStyle: {
-                fontWeight: 'bold', // Bold header title
-              },
-              headerRight: () => (
-                <TouchableOpacity onPress={() => router.push('/CartScreen')}>
-                  <Ionicons size={30} name="cart-outline" color="#fff" />
-                </TouchableOpacity>
-              ),
-            })}
+    <GestureHandlerRootView style={{ flex: 1 }}>  {/* Wrap the entire layout with GestureHandlerRootView */}
+      <AuthProvider>
+        <UserProvider>
+          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+            <Stack
+              screenOptions={({ navigation }) => ({
+                animation: 'none', // Disable screen animations globally
+                headerTitle: "SOUR", // Header title
+                headerStyle: {
+                  backgroundColor: '#bde0eb', // Header background color
+                },
+                headerTintColor: '#fff', // Header text/icon color
+                headerTitleStyle: {
+                  fontWeight: 'bold', // Bold header title
+                },
+                headerRight: () => (
+                  <TouchableOpacity onPress={() => router.push('/CartScreen')}>
+                    <Ionicons size={30} name="cart-outline" color="#fff" />
+                  </TouchableOpacity>
+                ),
+              })} 
             >
-
-          {/* All of these screens should not have a back option- you must log out in the profile page instead */}
-          <Stack.Screen 
-            name="DiscoverScreen" 
-            options={{
-              headerLeft: () => ""
-            }} 
-          />
-
-          <Stack.Screen 
-            name="ProfileScreen" 
-            options={{
-              headerLeft: () => ""
-            }} 
-          />
-
-          <Stack.Screen 
-            name="VideosScreen" 
-            options={{
-              headerLeft: () => ""
-            }} 
-          />
-
-
-          <Stack.Screen 
-            name="SellerScreen" 
-            options={{
-              headerLeft: () => ""
-            }} 
-          />
-
-          <Stack.Screen 
-            name="CreateListingScreen" 
-            options={{
-              headerLeft: () => ""
-            }} 
-          />
-
-          <Stack.Screen 
-            name="LoggedOutScreen" 
-            options={{
-              headerLeft: () => ""
-            }} 
-          />
-
-
-          <Stack.Screen 
-            name="CartScreen"
-            options={{
-              headerLeft: () => ""
-            }} 
-          />
-
-
-
-          <Stack.Screen 
-            name="MessagesScreen" 
-            options={{
-              headerLeft: () => ""
-            }} 
-          />
-            <Slot />
-          </Stack>
-        </ThemeProvider>
-      </UserProvider>
-    </AuthProvider>
+              {/* All screens */}
+              <Stack.Screen name="DiscoverScreen" options={{ headerLeft: () => "" }} />
+              <Stack.Screen name="ProfileScreen" options={{ headerLeft: () => "" }} />
+              <Stack.Screen name="VideosScreen" options={{ headerLeft: () => "" }} />
+              <Stack.Screen name="SellerScreen" options={{ headerLeft: () => "" }} />
+              <Stack.Screen name="CreateListingScreen" options={{ headerLeft: () => "" }} />
+              <Stack.Screen name="LoggedOutScreen" options={{ headerLeft: () => "" }} />
+              <Stack.Screen name="CartScreen" options={{ headerLeft: () => "" }} />
+              <Stack.Screen name="MessagesScreen" options={{ headerLeft: () => "" }} />
+              <Slot />
+            </Stack>
+          </ThemeProvider>
+        </UserProvider>
+      </AuthProvider>
+    </GestureHandlerRootView>
   );
 }

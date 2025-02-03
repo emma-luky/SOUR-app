@@ -16,7 +16,7 @@ const api = (token: string | null = null) => {
 
    //const baseUrl = "http://10.18.5.7:8000";
 
-   const baseUrl = "http://10.0.0.240:8000";
+   const baseUrl = "http://10.18.5.7:8000";
    
     const getAuthHeaders = () => {
 
@@ -68,6 +68,18 @@ const api = (token: string | null = null) => {
         });
     };
 
+    // DELETE request method
+    const deleteRequest = async (url: string) => {
+        const headers = getAuthHeaders();
+        console.log("DELETE Request URL:", baseUrl + url);
+        console.log("DELETE Headers:", headers);
+
+        return fetch(baseUrl + url, {
+            method: 'DELETE',
+            headers,
+        });
+    };
+
      // login needs separate logic because it uses Form Encoded URL params (with the new swagger fix)
      const login = async (body: URLSearchParams) => {
         const headers = {"Content-Type": "application/x-www-form-urlencoded", 'accept': 'application/json',};
@@ -83,7 +95,7 @@ const api = (token: string | null = null) => {
         });
     };
 
-    return { get, post, put, login };
+    return { get, post, put, login, delete : deleteRequest };
 };
 
 // Custom hook to provide the API instance with the current token
