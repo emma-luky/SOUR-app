@@ -110,7 +110,7 @@ def check_email(newUser, session):
     return result.first() is not None
 
 
-@auth_router.post("/token", response_model=AccessToken, status_code=200)
+@auth_router.post("/token/", response_model=AccessToken, status_code=200)
 def get_access_token(
     token_request: OAuth2PasswordRequestForm = Depends(), 
     session: Session = Depends(get_session)
