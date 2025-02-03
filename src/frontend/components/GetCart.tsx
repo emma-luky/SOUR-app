@@ -1,10 +1,8 @@
-import { useApi } from "@/context/api";
-import { useUser } from "@/context/user";
 import { Alert } from "react-native";
+import { Post } from "@/constants/Types"; // Ensure 'Post' type is defined
 
-export const getCart = async () => {
-    const { user } = useUser(); 
-    const api = useApi(); 
+export const getCart = async (user: { id: string } | null, api: any): Promise<Post[] | null> => {
+    console.log("getCart function called");
 
     if (!user) {
         console.warn("No user logged in.");
@@ -14,28 +12,20 @@ export const getCart = async () => {
 
     try {
         console.log("Fetching cart for user:", user.id);
-        const cartData = await api.get(`/users/${user.id}/cart/`);
+        const response = await api.get(`/users/${user.id}/cart/`);
 
-        if (cartData.ok) {
-            const cartResponse = await cartData.json();
+        if (response.ok) {
+            const cartResponse: Post[] = await response.json();
             console.log("Cart Response:", cartResponse);
             return cartResponse;
         } else {
-            console.error("Failed to fetch cart:", cartData.status);
-            Alert.alert(
-                "Error",
-                `Failed to fetch cart. Server responded with status ${cartData.status}.`
-            );
-            return null; 
+            console.error("Failed to fetch cart:", response.status);
+            Alert.alert("Error", `Failed to fetch cart. Server responded with status ${response.status}.`);
+            return null;
         }
     } catch (error) {
         console.error("Error grabbing cart:", error);
-        Alert.alert(
-            "Error",
-            "Failed to connect to the server. Please check your connection."
-        );
-        return null; 
+        Alert.alert("Error", "Failed to connect to the server. Please check your connection.");
+        return null;
     }
-
-  
 };
