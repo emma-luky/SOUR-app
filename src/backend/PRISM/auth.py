@@ -138,11 +138,7 @@ def get_authenticated_user(session: Session,
 
 def decode_access_token(token: str, session: Session) -> UserInDB:
     """Decoding access token for user"""
-    logger.debug("Attempting to decode the token.")
-    
-    # Log the token (be cautious when logging sensitive information in a production environment)
-    logger.debug(f"Token received for decoding: {token[:50]}...")  # Log only part of the token for privacy reasons
-    
+        
     try:
         # Decode the token using the secret key and algorithm
         logger.info("Decoding the token using the JWT key and algorithm.")

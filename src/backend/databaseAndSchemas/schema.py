@@ -15,6 +15,11 @@ class AccessToken(BaseModel):
     token_type: str
     expires_in: int
 
+
+class TokenRequest(BaseModel):
+    username: str
+    password: str
+
 class Claims(BaseModel):
     """Access token claims (aka payload)."""
     sub: str  # id of user
