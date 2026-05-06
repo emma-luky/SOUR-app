@@ -3,7 +3,6 @@ import { useFonts } from 'expo-font';
 import { router, Slot, Stack } from 'expo-router'; // Correct imports for expo-router
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import 'react-native-reanimated';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthProvider } from '@/context/auth'; // Adjust the path as needed
