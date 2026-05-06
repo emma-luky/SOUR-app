@@ -21,7 +21,7 @@ requires the remote explorer extension to be installed
 - enter the command `./start-project.sh` 
 
 **Terminal**
-- run the following command `docker exec -it sour-dev-1 bash -c "./start-project.sh"
+- run the following command `docker exec -it sour-dev-1 bash -c "./start-project.sh"`
 
 
 4. Enter the IP address of your host machine 
